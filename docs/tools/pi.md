@@ -10,10 +10,30 @@
 | **Version** | latest |
 | **Adapter script** | [`adapters/pi-lms.sh`](../../adapters/pi-lms.sh) |
 | **How it connects** | `--provider lmstudio` selects the built-in LM Studio provider (localhost:1234/v1). Model passed via `--model`. |
-| **Runtime model discovery** | **no** — this is `@earendil-works/pi-coding-agent`, not [`oh-my-pi`](https://github.com/can1357/oh-my-pi) (a different, similarly-named tool that *does* have native Ollama/llama.cpp/LM Studio discovery — see [docs/tools/omp.md](omp.md) for its full card). This repo's `pi` needs its model list pre-populated in `~/.pi/agent/models.json`, which `bin/agents-config` keeps in sync with `lms ls`/`ollama list`. [`config-templates/pi-agent-models.json`](../../config-templates/pi-agent-models.json) declares all three provider blocks (`lmstudio`, `ollama`, `omlx`), matching caveman's schema (see [caveman.md](caveman.md)), so `bin/agents-config` keeps all three in sync, not just `lmstudio`. The bench always pins an explicit `--model` per trial anyway, so discovery wouldn't remove that step even if this `pi` had it. |
+| **Runtime model discovery** | **Partial (Pi 1.5.0)** — native llama.cpp router discovery and refreshable pi.dev catalog; LM Studio, Ollama, oMLX and compatible endpoints still require explicit `models.json` entries. `/model` reloads that file. See the review below. |
 | **Workarounds needed** | model-dependent — **shim** for qwen3-coder (edit-tool XML recovery, see Known issues); **none** for qwen3.6-35b-a3b. |
 | **Last reviewed** | 2026-07-05 |
 | **Recommended for** | Large models (30B+) AND small models (3.8B–9B) — only validated agent for small models |
+
+## Model discovery review (2026-11-08)
+
+Verified installed `@earendil-works/pi-coding-agent` 1.5.0 (released 2026-11-02).
+Recent improvements include faster streaming/tool-call rendering. Pi also has a
+refreshable provider catalog (`pi update --models`) and a native llama.cpp router
+integration (`/llama`). Catalog refresh does not discover models on arbitrary
+local OpenAI-compatible endpoints: LM Studio, Ollama and oMLX still need explicit
+model entries. `/model` reloads `models.json`; custom discovery can be implemented
+through a provider extension.
+
+Sources: [upstream model documentation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models.md),
+[release history](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md).
+
+**Sync caution:** `bin/agents-config --agent pi` invokes `lms ls --json`
+unconditionally, which can attempt to start LM Studio. It also assumes a
+`lmstudio` provider block. For configurations containing only `omlx`, `olla`
+and `splash`, query the configured running HTTP endpoints directly, preserve
+unreachable providers, and retain existing per-model metadata. Do not use the
+generic sync until it supports this configuration without starting runtimes.
 
 ## Edit mechanism
 
@@ -183,3 +203,12 @@ Notably, `qwen3-coder-next` (an 80B MoE excluded from the default nightly rotati
 | qwen/qwen3.5-9b | 2/2 (14s) | 2/2 (6s) |
 | google/gemma-4-26b-a4b-qat | 2/2 (11s) | 2/2 (14s) |
 | qwen/qwen3-coder-30b | 2/2 (13s) | 2/2 (8s) |
+
+## Syncing omlx / mtplx models (2026-11-11)
+
+`bin/pi-sync-local [--dry-run]` queries `http://127.0.0.1:8000/v1/models` (omlx)
+and `:8001/v1/models` (mtplx) over HTTP only, updates just those two provider
+blocks in `~/.pi/agent/models.json` (keeps other providers and per-model
+metadata, backs up first, skips unreachable endpoints). Run it after loading or
+removing models, then `/model` in pi reloads the list. Use
+`pi --model mtplx/<id>` or `pi --list-models mtplx`.
