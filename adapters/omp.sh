@@ -72,6 +72,7 @@ fi
 
 OMP_ARGS=(
   --profile "$OMP_PROFILE"
+  --config "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/omp/bench-config.yml"
   --model "${PROV_NAME}/${BARE_MODEL_ID}"
   --auto-approve
 )

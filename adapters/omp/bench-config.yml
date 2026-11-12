@@ -1,0 +1,4 @@
+# Settings overlay for bench omp runs (passed via --config in adapters/omp.sh).
+# Todo tool disabled: local models misuse it (535 failing calls in one session).
+todo:
+  enabled: false
