@@ -6,16 +6,10 @@
       "apiKey": "lm-studio",
       "models": [
         {
-          "id": "danskgpt-v4-12b"
-        },
-        {
           "id": "google/gemma-4-12b-qat"
         },
         {
           "id": "google/gemma-4-26b-a4b-qat"
-        },
-        {
-          "id": "kwaipilot_kat-coder-v2.5-dev"
         },
         {
           "id": "ornith-1.0-35b"
@@ -24,16 +18,7 @@
           "id": "ornith-1.0-9b"
         },
         {
-          "id": "qwen/qwen3-coder-30b"
-        },
-        {
-          "id": "qwen/qwen3-coder-next"
-        },
-        {
           "id": "qwen/qwen3.6-35b-a3b"
-        },
-        {
-          "id": "qwen3-coder-30b-a3b-instruct"
         }
       ]
     },
@@ -41,38 +26,7 @@
       "baseUrl": "http://127.0.0.1:11434/v1",
       "api": "openai-completions",
       "apiKey": "ollama",
-      "models": [
-        {
-          "id": "gemma4-claude:latest"
-        },
-        {
-          "id": "gemma4:26b"
-        },
-        {
-          "id": "gemma4:26b-mlx"
-        },
-        {
-          "id": "gpt-oss:20b"
-        },
-        {
-          "id": "ornith:35b"
-        },
-        {
-          "id": "qwen2.5-coder-7b:latest"
-        },
-        {
-          "id": "qwen2.5-coder:7b"
-        },
-        {
-          "id": "qwen3.5:9b"
-        },
-        {
-          "id": "qwen3.8:27b-mlx"
-        },
-        {
-          "id": "qwen3.8:27b-mtp-q4_K_M"
-        }
-      ]
+      "models": []
     },
     "omlx": {
       "baseUrl": "http://127.0.0.1:8000/v1",
@@ -80,43 +34,34 @@
       "apiKey": "omlx",
       "models": [
         {
-          "id": "DeepSeek-V4-Flash-2bit-DQ"
+          "id": "Adaptive-Looped-Qwen4-35B-A3B-4bit-MLX"
         },
         {
-          "id": "KAT-Coder-V2.5-Dev"
+          "id": "Inkling-2-Mini"
         },
         {
-          "id": "Ornith-1.0-35B-4bit"
+          "id": "Mellum2.1-12B-A2.5B-Instruct-MTP"
         },
         {
-          "id": "Ornith-1.0-9B-4bit"
+          "id": "Mellum2.1-12B-A2.5B-Thinking"
         },
         {
-          "id": "Qwen3-Coder-30B-A3B-Instruct-4bit"
+          "id": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-MLX-4bit"
         },
         {
-          "id": "Qwen3-Coder-Next-4bit"
+          "id": "Qwen3.5-2B-bf16"
         },
         {
-          "id": "Qwen3.6-35B-A3B-MLX-4bit"
+          "id": "Qwen3.8-Flash-Next-oQ4e-mtp"
         },
         {
-          "id": "Qwen3.6-35B-A3B-UD-MLX-4bit"
+          "id": "Qwen4-35B-A3B-Dflash2"
         },
         {
-          "id": "Qwen3.8-27B-4bit"
+          "id": "Qwen4-35B-A3B-oQ4e-mtp"
         },
         {
-          "id": "Qwen3.8-27B-4bit-mlxc"
-        },
-        {
-          "id": "gemma-4-31B-it-MLX-4bit"
-        },
-        {
-          "id": "gemma-4-E4B-it-MLX-8bit"
-        },
-        {
-          "id": "gpt-oss-20b-MXFP4-Q8"
+          "id": "incoai--Qwen3.8-27B-DFlash2"
         }
       ]
     },
