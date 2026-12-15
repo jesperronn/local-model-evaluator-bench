@@ -19,7 +19,7 @@
 #   bin/agents-config --verify        read settings back, compare to config.sh
 #   bin/agents-config --settings-only apply only endpoint/model settings
 #   bin/agents-config --no-settings   only model-list sync (legacy behavior)
-#   bin/agents-config --agent pi      restrict to one agent (aider,opencode,pi,caveman,hermes)
+#   bin/agents-config --agent pi      restrict to one agent (aider,opencode,pi,caveman,freehand,hermes)
 #   bin/agents-config --opencode-only / --pi-only   (aliases for --agent)
 #
 # Agents: aider (settings), opencode (models+settings), pi (models+settings),
@@ -29,6 +29,12 @@
 # endpoint key is `api`, not base_url. Default model is written only for aider
 # (its id form is unambiguous); pi/opencode/caveman keep whatever default model
 # you chose.
+#
+# freehand (settings only, ~/.freehand/config.json) is on by default but only
+# touched if the file exists and its provider is openai-chat: api_base is
+# pointed at OMLX_BASE_URL, and the chosen model is checked against what oMLX
+# serves (warn only — the model is yours). The file is often a dotfiles
+# symlink, so writes go through the link to the real file.
 #
 # The omlx and mtplx providers are synced only when the agent's config already
 # declares them — these agents can't discover models over HTTP, but silently
@@ -54,6 +60,7 @@ CAVEMAN_TEMPLATE="$HERE/config-templates/caveman-agent-models.json"
 AIDER_CFG="${AIDER_CFG:-$HOME/.aider.conf.yaml}"
 AIDER_TEMPLATE="$HERE/config-templates/aider.conf.yaml"
 HERMES_CFG="${HERMES_CFG:-$HOME/.hermes/config.yaml}"
+FREEHAND_CFG="${FREEHAND_CFG:-$HOME/.freehand/config.json}"
 COMPAT_JSON="$HERE/compat.json"
 
 WRITE=0
@@ -71,7 +78,7 @@ while [ $# -gt 0 ]; do
     --agent=*) AGENT_FILTER="${1#*=}"; shift;;
     --opencode-only) AGENT_FILTER="opencode"; shift;;
     --pi-only) AGENT_FILTER="pi"; shift;;
-    -h|--help) sed -n '2,33p' "$0"; exit 0;;
+    -h|--help) sed -n '2,39p' "$0"; exit 0;;
     *) echo "unknown option: $1" >&2; exit 1;;
   esac
 done
@@ -81,7 +88,7 @@ command -v node >/dev/null 2>&1 || die "node required"
 
 # Effective agent set: explicit filter wins (and may include hermes); otherwise
 # the safe default set (hermes excluded).
-if [ -n "$AGENT_FILTER" ]; then AGENTS="${AGENT_FILTER//,/ }"; else AGENTS="aider opencode pi caveman"; fi
+if [ -n "$AGENT_FILTER" ]; then AGENTS="${AGENT_FILTER//,/ }"; else AGENTS="aider opencode pi caveman freehand"; fi
 
 # ── Discover installed models (for the model-list concern) ────────────────────
 LMS_JSON="[]"
@@ -262,6 +269,23 @@ settings_hermes() {
     | commit_if_changed "$HERMES_CFG" "hermes settings ($HERMES_CFG)" "$WRITE"
 }
 
+settings_freehand() {
+  [ -f "$FREEHAND_CFG" ] || { echo "freehand settings: $FREEHAND_CFG not found (skipping)"; return; }
+  local provider; provider="$(jq -r '.provider // ""' "$FREEHAND_CFG")"
+  if [ "$provider" != "openai-chat" ]; then
+    warn "freehand settings: provider is '$provider', not openai-chat — leaving it alone"; return
+  fi
+  # Resolve the symlink so mv in commit_if_changed replaces the real file, not the link.
+  local real; real="$(realpath "$FREEHAND_CFG")"
+  # shellcheck disable=SC2016  # jq program, $url is a jq var
+  json_set "$real" '.api_base = $url' --arg url "$OMLX_BASE_URL" \
+    | commit_if_changed "$real" "freehand settings ($FREEHAND_CFG)" "$WRITE"
+  local model; model="$(jq -r '.model // ""' "$real")"
+  if [ "$OMLX_JSON" != "[]" ] && [ -n "$model" ] && ! jq -e --arg m "$model" 'index($m)' <<<"$OMLX_JSON" >/dev/null; then
+    warn "freehand model '$model' is not served by oMLX at $OMLX_BASE_URL"
+  fi
+}
+
 # ── Concern 2 (verify): read settings back, compare to config.sh ─────────────
 VERIFY_FAIL=0
 _vchk() { # label expected actual
@@ -286,6 +310,15 @@ verify_opencode() {
   [ -f "$OPENCODE_CFG" ] || { warn "opencode: $OPENCODE_CFG missing"; VERIFY_FAIL=1; return; }
   _vchk "opencode baseURL" "$LMS_BASE_URL" "$(jsonc_get "$OPENCODE_CFG" provider.lmstudio.options.baseURL 2>/dev/null || echo "")"
 }
+verify_freehand() {
+  [ -f "$FREEHAND_CFG" ] || { warn "freehand: $FREEHAND_CFG missing"; return; }
+  _vchk "freehand api_base" "$OMLX_BASE_URL" "$(jq -r '.api_base // ""' "$FREEHAND_CFG")"
+  if [ "$OMLX_JSON" != "[]" ]; then
+    local model; model="$(jq -r '.model // ""' "$FREEHAND_CFG")"
+    if jq -e --arg m "$model" 'index($m)' <<<"$OMLX_JSON" >/dev/null; then ok "freehand model served by oMLX ($model)"
+    else err "freehand model '$model' not served by oMLX"; VERIFY_FAIL=1; fi
+  fi
+}
 verify_hermes() {
   [ -f "$HERMES_CFG" ] || { warn "hermes: $HERMES_CFG missing (opt-in)"; return; }
   _vchk "hermes api" "$LMS_BASE_URL" "$(yaml_get_nested providers lmstudio api "    " < "$HERMES_CFG")"
@@ -296,7 +329,7 @@ run_agent() {
   local a="$1"
   if [ "$VERIFY" = "1" ]; then
     case "$a" in
-      aider) verify_aider;; pi) verify_pi;; caveman) verify_caveman;; opencode) verify_opencode;; hermes) verify_hermes;;
+      aider) verify_aider;; pi) verify_pi;; caveman) verify_caveman;; opencode) verify_opencode;; freehand) verify_freehand;; hermes) verify_hermes;;
       *) warn "unknown agent: $a";;
     esac
     return 0
@@ -306,6 +339,7 @@ run_agent() {
     caveman)  [ "$DO_MODELS" = 1 ] && sync_caveman_models;  [ "$DO_SETTINGS" = 1 ] && settings_caveman;;
     opencode) [ "$DO_MODELS" = 1 ] && sync_opencode_models; [ "$DO_SETTINGS" = 1 ] && settings_opencode;;
     aider)    [ "$DO_SETTINGS" = 1 ] && settings_aider;;
+    freehand) [ "$DO_SETTINGS" = 1 ] && settings_freehand;;
     hermes)   [ "$DO_SETTINGS" = 1 ] && settings_hermes;;
     *) warn "unknown agent: $a";;
   esac
