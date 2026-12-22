@@ -9,7 +9,7 @@
 # Inside: bin/verify --lms --verbose
 #         bin/verify --agent pi --lms --verbose
 #         cd demo-repo/01-slugify-bug && pi --provider lmstudio --model qwen/qwen3.6-35b-a3b
-FROM node:22-slim
+FROM node:26-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       bash curl git jq ca-certificates \
