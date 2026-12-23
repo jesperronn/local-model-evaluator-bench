@@ -39,7 +39,7 @@ evicts every resident model and then stops the server.
 3. `bin/omlx aider-metadata` — regenerates
    `adapters/aider-omlx-model-metadata.json`; aider refuses to run against a
    model id its registry doesn't know.
-4. `bin/agents-config --write` — pushes the new inventory into the agents that
+4. `harness-doctor --fix` — pushes the new inventory into the agents that
    can't discover (see [MODEL-DISCOVERY.md](MODEL-DISCOVERY.md)).
 
 A bare `bin/bench --runtime omlx` (no `--models`) already sweeps every model
@@ -114,7 +114,7 @@ Known non-omlx-specific limitations hit along the way:
   [docs/DECISION-omp-omlx.md](DECISION-omp-omlx.md).
 
 pi, opencode, and caveman all need an `omlx` provider block in their own
-config — none of the three query `/v1/models`. `bin/agents-config` keeps the
+config — none of the three query `/v1/models`. `harness-doctor` keeps the
 model lists inside those blocks in sync, but deliberately will not create the
 block itself.
 

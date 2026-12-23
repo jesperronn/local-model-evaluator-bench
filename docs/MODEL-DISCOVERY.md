@@ -4,8 +4,9 @@
 
 Every runtime here exposes `GET /v1/models`. Almost no agent uses it. That single
 fact explains most "I added a model and the agent can't see it" friction, and it
-is why `bin/agents-config` exists: the harness does the discovery the agents
-don't, and writes the result into each agent's own config.
+is why `harness-doctor` exists (a script in `~/src/dotfiles/bin`, not part of this
+repo): it does the discovery the agents don't, and writes the result into each
+agent's own config. It replaced `bin/agents-config`.
 
 ## Method
 
@@ -62,17 +63,14 @@ Two more sharp edges found while testing:
   byte-identical model list. There is no way to A/B a config without editing the
   real file.
 - There are two configs side by side: `~/.config/opencode/opencode.json` (stale,
-  one model) and `opencode.jsonc` (current). `bin/agents-config` writes the
-  `.jsonc`, which is the one opencode reads — but the leftover `.json` is a trap
-  for anyone editing by hand.
+  one model) and `opencode.jsonc` (current). `harness-doctor` updates
+  both, but the leftover `.json` is still a trap for anyone editing by hand.
 
 ## hermes is drifting
 
 `~/.hermes/config.yaml` lists `ibm/granite-4.1-30b`, `google/gemma-4-26b-a4b`,
-`qwen/qwen3.6-27b` under lmstudio — none installed. `bin/agents-config` treats
-hermes as settings-only and opt-in (`--agent hermes`), so its model list is
-hand-maintained and has rotted. Either extend the sync or expect hermes to name
-models that no longer exist.
+`qwen/qwen3.6-27b` under lmstudio — none installed. `harness-doctor` now
+syncs hermes `models:` lists for providers that have one.
 
 ## omp (oh-my-pi)
 
@@ -101,7 +99,7 @@ After `lms get` / `ollama pull` / dropping a directory in `~/.omlx/models`:
 
 ```bash
 bin/omlx reload            # oMLX only: rescan the model dir
-bin/agents-config --write  # push the new inventory into opencode/pi/caveman
+harness-doctor --fix       # push the new inventory into the harness configs
 ```
 
 codex, goose, forge and omp need neither step (all three query the live
@@ -109,10 +107,8 @@ endpoint themselves). aider, cline, copilot, gptme, openhands, claude and cn
 need nothing either — they never had a list to update. Everything else needs
 the sync.
 
-mtplx models specifically only sync into an agent's `omlx`-style config if
-that config already declares an `mtplx` provider block (same opt-in rule as
-omlx, see `bin/agents-config` header) — `bin/agents-config --verify` warns
-when mtplx is serving models no agent config lists yet.
+Only provider blocks that a config already declares are synced, and only while
+that provider's server is running. `harness-doctor check` shows the differences.
 
 ## Known breakage found during this pass
 

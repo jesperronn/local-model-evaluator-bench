@@ -1,8 +1,7 @@
 # ~/.aider.conf.yaml — minimal aider config for a local LM Studio server.
 #
-# Seeded by `bin/agents-config --write` when no ~/.aider.conf.yaml exists, then
-# kept in sync with config.sh (LMS_BASE_URL / LMS_API_KEY / PREFERRED_MODEL_ID).
-# Edit config.sh and re-run `bin/agents-config --write` rather than hand-editing.
+# Seeded by `bin/setup --aider` when no ~/.aider.conf.yaml exists.
+# Edit it by hand if your endpoint or model differs.
 #
 # The `openai/` prefix routes the model through aider's OpenAI-compatible client
 # (matches adapters/aider.sh, which invokes `--model openai/<id>`).

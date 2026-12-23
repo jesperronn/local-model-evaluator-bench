@@ -100,7 +100,7 @@ bin/sync --provider lms --model qwen/qwen3.5-9b --agent opencode,pi
 ```
 
 `bin/sync` seeds `~/.config/llmrun/agents.json` via `bin/suggest-tuning` and
-runs `bin/agents-config --write` — registration only, no model load. It
+runs `harness-doctor --fix` (if installed) — registration only, no model load. It
 prints a `bin/smoke` command as the next step for whoever wants to actually
 prove the model works before relying on it (that step is slow, so it's
 opt-in rather than automatic).

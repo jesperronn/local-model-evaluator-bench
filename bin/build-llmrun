@@ -651,8 +651,8 @@ _agents_store_read() {
 }
 
 cmd_agents_sync() {
-  _require_project "agents sync"
-  exec "$_PROJECT/bin/agents-config" "$@"
+  command -v harness-doctor >/dev/null 2>&1 || die "harness-doctor not on PATH"
+  exec harness-doctor "${@:-check}"
 }
 
 cmd_agents_config_list() {
@@ -744,7 +744,7 @@ cmd_agents_config_apply() {
 
 _agents_help() {
   cat <<'EOF'
-llmrun agents sync                                        sync opencode/pi model lists (needs source project)
+llmrun agents sync                                        check harness model lists (--fix applies; needs harness-doctor)
 llmrun agents config list                                 show all stored per-model overrides
 llmrun agents config get    <model> <key>                 read one override
 llmrun agents config set    <model> <key> <value>          write one override

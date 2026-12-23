@@ -8,7 +8,7 @@
 # self-heals an "olla" custom provider block into the user's live
 # ~/.config/opencode/opencode.jsonc (or .json) and refreshes its "models" map
 # from Olla's live /models list on every run, via the comment-preserving
-# bin/lib/patch-jsonc-models.mjs helper (also used by bin/agents-config for
+# bin/lib/patch-jsonc-models.mjs helper (also used by bin/verify for
 # the other providers — invoked here, not modified).
 #
 # Olla must be running: bin/rt olla start

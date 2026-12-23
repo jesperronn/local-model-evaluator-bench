@@ -47,6 +47,31 @@ show_help() {
   help_line "    \$ verify --agent pi --model ollama:qwen2.5-coder:7b"
 }
 
+# Point the agent's lmstudio/ollama providers at the URLs from config.sh.
+wire_agent_endpoint() {
+  local cfg tmp
+  tmp="$(mktemp)"
+  case "$1" in
+    pi)
+      cfg="$HOME/.pi/agent/models.json"
+      jq --arg u "$LMS_BASE_URL" --arg k "$LMS_API_KEY" --arg o "$OLLAMA_BASE_URL" \
+        '.providers.lmstudio.baseUrl = $u | .providers.lmstudio.apiKey = $k
+         | if .providers.ollama then .providers.ollama.baseUrl = $o else . end' \
+        "$cfg" >"$tmp" || return 1
+      ;;
+    opencode)
+      cfg="$HOME/.config/opencode/opencode.jsonc"
+      [ -f "$cfg" ] || cfg="$HOME/.config/opencode/opencode.json"
+      node "$HERE/bin/lib/patch-jsonc-models.mjs" set "$cfg" \
+        provider.lmstudio.options.baseURL "\"$LMS_BASE_URL\"" \
+        provider.lmstudio.options.apiKey "\"$LMS_API_KEY\"" >"$tmp" || return 1
+      ;;
+    *) rm -f "$tmp"; return 0 ;;
+  esac
+  cmp -s "$tmp" "$cfg" || cat "$tmp" >"$cfg"
+  rm -f "$tmp"
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --runtime) RUNTIME="$2"; warn "flag --runtime is deprecated; extract it from model prefix (e.g., omlx/model-name)"; shift 2;;
@@ -126,7 +151,7 @@ if [ -n "$AGENT" ]; then
   # (~/.config/opencode/opencode.json(c)) create or point their own config at
   # your local server — without it they fail with an opaque "unknown provider"
   # or UnknownError instead of a clear connection error. Seed/patch it via
-  # bin/agents-config before ever invoking the adapter. Matters most in a
+  # wire_agent_endpoint before ever invoking the adapter. Matters most in a
   # fresh environment (e.g. the Docker container) with no prior agent config.
   next_step "ensure $AGENT config points at $RUNTIME"
   case "$AGENT" in
@@ -148,16 +173,12 @@ if [ -n "$AGENT" ]; then
       fi
       ;;
   esac
-  # --settings-only: only patch the endpoint/API-key, don't re-sync the model
-  # list from `lms ls`/`ollama list` — those native CLIs aren't available in
-  # every environment (e.g. inside the Docker container), and re-syncing with
-  # no CLI to query wipes the model list to empty, which pi then reports as
-  # an unknown provider instead of a clear error.
-  printf '%s $ %s\n' "${C_DIM}»${C_RST}" "bin/agents-config --write --settings-only --agent $AGENT" >&2
-  if "$HERE/bin/agents-config" --write --settings-only --agent "$AGENT" >/tmp/.verify-agent-config.log 2>&1; then
+  # Only endpoint and key are patched, never the model list. Written with cat so
+  # a symlinked config stays a symlink.
+  if wire_agent_endpoint "$AGENT"; then
     ok "$AGENT config written to disk"
   else
-    err "failed to write $AGENT config — see /tmp/.verify-agent-config.log"
+    err "failed to write $AGENT config"
     exit 1
   fi
 

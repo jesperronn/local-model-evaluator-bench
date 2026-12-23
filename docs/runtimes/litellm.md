@@ -65,7 +65,7 @@ whatever the backend runtime (lms/ollama/mlx/omlx/mtplx) supports.
 | Adapter | Status | Note |
 |---------|:------:|------|
 | all 21 adapters | ✅ | smoke-passing through LiteLLM as of 2026-08-30 (`2b1df3c`), after the 2026-08-23 unification (`f077698`) removed the per-runtime `--runtime` flag |
-| opencode | ⚠️ | required a static `~/.config/opencode/opencode.json` provider-config sync (`bin/agents-config`'s `sync_opencode_models`) — does not read `LITELLM_BASE_URL` live at invocation time; a pre-existing adapter-wiring characteristic, not specific to LiteLLM |
+| opencode | ⚠️ | required a static `~/.config/opencode/opencode.json` provider-config sync (then done by `bin/agents-config`, since removed) — does not read `LITELLM_BASE_URL` live at invocation time; a pre-existing adapter-wiring characteristic, not specific to LiteLLM |
 
 ## Status
 

@@ -79,7 +79,6 @@ See [WORKFLOW.md](WORKFLOW.md) for detailed usage patterns and best practices.
 
 These tools are typically discoverable via **next-steps guidance** from the main pipeline:
 
-- `bin/agents-config [--verify|--write|--agent <name>|--patch <agent>]` — Reconcile agent configs to config.sh
 - `bin/bench-overnight` — Benchmark low-footprint models overnight with Ollama
 - `bin/nightly` — Prepare and run nightly benchmark  
 - `bin/recover-lms` — Recover corrupted LM Studio installations (macOS issues)

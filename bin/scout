@@ -73,9 +73,9 @@ has_config() {
 }
 
 # ── per-agent model registration ─────────────────────────────────────────────
-# Same config files bin/agents-config writes to. pi/caveman share a schema
+# The agents' own config files. pi/caveman share a schema
 # (providers.<runtime-key>.models[].id); opencode.jsonc is JSONC, read via the
-# same node helper agents-config uses. aider/hermes/cline take --model
+# same node helper the opencode adapter uses. aider/hermes/cline take --model
 # directly at launch — no per-model list to check, so they're reported n/a.
 OPENCODE_CFG="${OPENCODE_CFG:-$HOME/.config/opencode/opencode.jsonc}"
 [ -f "$OPENCODE_CFG" ] || [ ! -f "${OPENCODE_CFG%.jsonc}.json" ] || OPENCODE_CFG="${OPENCODE_CFG%.jsonc}.json"

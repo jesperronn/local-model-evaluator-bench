@@ -115,7 +115,7 @@ itself is format-agnostic: all 8 omlx models + 1 mtplx model appeared via
 |---------|:------:|------|
 | pi (OpenAI-format harness) | ✅ | migrated in Phase 1 — routes ONLY through Olla (`adapters/pi.sh`); `bin/smoke -m omlx/Ornith-1.5-9B-MLX-4bit -a pi --skip-compat-update` → 6/6 PASS, confirmed in Olla's log as `omlx` dispatches via `/olla/proxy/v1/chat/completions` |
 | claude (Anthropic-format harness) | ✅ | migrated in Phase 1 — routes ONLY through Olla's native `/olla/anthropic/v1/messages` (`adapters/claude.sh`); `bin/smoke -m omlx/Ornith-1.5-9B-MLX-4bit -a claude --skip-compat-update` → 6/6 PASS, confirmed in Olla's log with `"translator_mode":"passthrough"` |
-| opencode (OpenAI-format harness) | ❌ | not yet migrated — opencode reads a static `~/.config/opencode/opencode.json` provider config that doesn't pick up base-URL env var overrides live; the same config-sync work `bin/agents-config` already does for LM Studio/LiteLLM needs re-pointing at Olla (see docs/tools/opencode.md). Pre-existing limitation, not Olla-specific. |
+| opencode (OpenAI-format harness) | ❌ | not yet migrated — opencode reads a static `~/.config/opencode/opencode.json` provider config that doesn't pick up base-URL env var overrides live; the same config-sync work `bin/agents-config` (since removed) did for LM Studio/LiteLLM needs re-pointing at Olla (see docs/tools/opencode.md). Pre-existing limitation, not Olla-specific. |
 | all other adapters (~20) | ⚠️ not yet migrated | Phase 2 — follow the "Adapter wiring" pattern below. Neither LiteLLM nor direct-runtime fallback should be added to a migrated adapter; strip it out entirely per the pi/claude diffs. |
 
 ## Adapter wiring

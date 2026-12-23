@@ -27,7 +27,7 @@ usage() {
   help_line "  1. Seeds ~/.config/llmrun/agents.json with recommended settings for this model" ""
   help_line "     (via bin/suggest-tuning | llmrun agents config apply --write; needs a model" ""
   help_line "     card under docs/models/ to have anything to suggest — best-effort)" ""
-  help_line "  2. Runs bin/agents-config --write --agent <agents> so pi/opencode/caveman" ""
+  help_line "  2. Runs harness-doctor --fix (if installed) so pi/opencode/caveman" ""
   help_line "     actually list this model in their own config (the file each agent reads" ""
   help_line "     at launch — this is the step bin/scout's per-agent check verifies)" ""
   help_line "  Does NOT load the model or run a smoke test — that's slow, so it's a" ""
@@ -77,17 +77,19 @@ fi
 # ── 2. write per-agent config (pi/opencode/caveman model lists) ─────────────
 # This is the actual registration step bin/scout's per-agent check verifies —
 # without it, agents.json can be up to date while pi/opencode still have no
-# idea the model exists.
-if [ "$DRY_RUN" = "1" ]; then
-  info "[dry-run] would run: bin/agents-config --write --agent $AGENTS"
-  exit 0
+# idea the model exists. harness-doctor asks the running servers, so the
+# runtime serving $MODEL must be up.
+if ! command -v harness-doctor >/dev/null 2>&1; then
+  warn "harness-doctor not on PATH — add $MODEL to your agents' model lists by hand"
+  exit 1
+elif [ "$DRY_RUN" = "1" ]; then
+  info "[dry-run] would run: harness-doctor --fix"
+else
+  info "running harness-doctor --fix"
+  harness-doctor --fix || die "harness-doctor failed, see above"
 fi
 
-info "running bin/agents-config --write --agent $AGENTS"
-"$HERE/bin/agents-config" --write --agent "$AGENTS" >/dev/null 2>&1 \
-  && ok "synced pi/opencode/caveman config for installed models" \
-  || warn "bin/agents-config reported an issue — run it directly to see details"
-
+echo
 ok "$MODEL is registered"
 echo
 info "Next step — prove it actually works (loads the model, takes a bit):"

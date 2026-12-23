@@ -47,7 +47,7 @@ done
 # Runtime scripts (keep-list). Bench engine is included because bin/smoke (the
 # onboarding verify step) runs its cases through bin/bench.
 KEEP_BIN=(
-  setup doctor smoke bench report agents-config hwprofile bootstrap-machine
+  setup doctor smoke bench report hwprofile bootstrap-machine
   tool-call-proxy verify-model-availability
   recover-lms lms_update rt
 )
@@ -116,7 +116,7 @@ for g in "${_case_globs[@]}"; do
   done
 done
 
-# config + data files agents-config/smoke/bench need
+# config + data files smoke/bench need
 for f in config.sh compat.json profile.json models-aliases.conf; do
   _copy "$f"
 done
@@ -212,7 +212,7 @@ Or step by step — see [docs/ONBOARDING.md](docs/ONBOARDING.md) (Path A).
 ## What's here / not here
 
 - **Included:** hardware detection, runtime/model/agent setup, config wiring
-  (\`bin/agents-config\`), and end-to-end verify (\`bin/doctor\`, \`bin/smoke\`),
+  and end-to-end verify (\`bin/doctor\`, \`bin/smoke\`),
   for agents: \`${AGENTS}\` (+ IDE guides: \`${IDE_AGENTS}\`).
 - **Not included:** benchmarking/leaderboard/reporting/card tooling — that lives
   in the full source repo. See [RECOMMENDATIONS.md](RECOMMENDATIONS.md) for the
