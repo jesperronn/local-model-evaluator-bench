@@ -204,11 +204,9 @@ Notably, `qwen3-coder-next` (an 80B MoE excluded from the default nightly rotati
 | google/gemma-4-26b-a4b-qat | 2/2 (11s) | 2/2 (14s) |
 | qwen/qwen3-coder-30b | 2/2 (13s) | 2/2 (8s) |
 
-## Syncing omlx / mtplx models (2026-11-11)
+## Syncing local models
 
-`bin/pi-sync-local [--dry-run]` queries `http://127.0.0.1:8000/v1/models` (omlx)
-and `:8001/v1/models` (mtplx) over HTTP only, updates just those two provider
-blocks in `~/.pi/agent/models.json` (keeps other providers and per-model
-metadata, backs up first, skips unreachable endpoints). Run it after loading or
-removing models, then `/model` in pi reloads the list. Use
-`pi --model mtplx/<id>` or `pi --list-models mtplx`.
+`harness-doctor check` (in `~/src/dotfiles/bin`) shows how
+`~/.pi/agent/models.json` differs from the running local servers;
+`harness-doctor --fix --only pi` applies it. Then `/model` in pi reloads the
+list. It replaced `bin/pi-sync-local`.
